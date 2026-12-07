@@ -136,14 +136,15 @@
     text-align: center;
   }
   .card .thumb {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;          /* proporcje miniatur YouTube */
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid rgba(255,255,255,.25);
     background: linear-gradient(135deg, #1a1a2e, #0b0b14);
     transition: transform .2s, border-color .2s;
   }
-  .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* contain = obrazek zawsze mieści się w całości; zmień na cover, jeśli wolisz, żeby wypełniał ramkę kosztem przycięcia */
+  .card .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .card:hover .thumb, .card:focus-visible .thumb { transform: translateY(-4px); border-color: var(--accent); }
   .card:focus-visible { outline: none; }
   .card span { display: block; margin-top: .75rem; color: #fff; font-size: 1.1rem; }
