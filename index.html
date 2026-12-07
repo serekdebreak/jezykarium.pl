@@ -91,7 +91,13 @@
     display: grid; place-items: center;
     color: var(--muted);
   }
-  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* Odtwarzacz jest wyższy niż ramka (160%) i przesunięty w górę o 30%.
+     Film (16:9) wypełnia dokładnie ramkę, a tytuł i górny/dolny cień YouTube
+     lądują na czarnych pasach poza ramką, więc są ucięte i niewidoczne. */
+  .video iframe {
+    position: absolute; left: 0; top: -30%;
+    width: 100%; height: 160%; border: 0;
+  }
 
   /* własna okładka z przyciskiem play (zamiast tytułu i przycisków YouTube przed startem) */
   .facade {
@@ -323,12 +329,24 @@ if (YOUTUBE_ID) {
       iv_load_policy: 3,  // bez dymków i adnotacji
       playsinline: 1,     // na iPhonie gra w miejscu, nie na pełnym ekranie
       disablekb: 1,       // bez skrótów klawiaturowych
-      fs: 0               // bez przycisku pełnego ekranu
+      fs: 0,              // bez przycisku pełnego ekranu
+      cc_load_policy: 0,  // napisy domyślnie wyłączone
+      enablejsapi: 1      // pozwala wyłączyć napisy poleceniem (patrz niżej)
     });
+    if (location.protocol.startsWith("http")) params.set("origin", location.origin);
+
     box.innerHTML =
       '<iframe src="https://www.youtube.com/embed/' + id + '?' + params +
       '" title="Film" referrerpolicy="strict-origin-when-cross-origin" ' +
       'allow="autoplay; encrypted-media; picture-in-picture"></iframe>';
+
+    // Dodatkowo prosimy odtwarzacz o wyłączenie napisów.
+    const frame = box.querySelector("iframe");
+    frame.addEventListener("load", function () {
+      const off = () => frame.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }), "*");
+      off(); setTimeout(off, 800); setTimeout(off, 2000);
+    });
   });
 }
 
